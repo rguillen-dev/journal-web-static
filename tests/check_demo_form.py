@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# /// script
+# requires-python = "==3.12.*"
+# dependencies = ["playwright==1.66.0"]
+# ///
 """Submit demo.html in a real browser and require that gracias.html shows.
 
 Two servers on this machine stand in for the site and for the form endpoint, which
@@ -6,17 +10,23 @@ answers like the real one: 303 back to the site. Every request to any other host
 blocked, so nothing reaches a real server. The page's Content-Security-Policy stays
 as written, with only the endpoint's origin swapped for the stand-in.
 
-Usage: check_demo_form.py [site folder]   (default: this repository)
+Run it through `mise run check`; `mise run check:setup` downloads what it needs, once.
+Usage: check_demo_form.py [site folder | --install]   (default folder: this repository)
+The locked dependencies, with hashes, are in check_demo_form.py.lock.
 """
 
 import functools
 import http.server
+import os
 import pathlib
 import shutil
+import subprocess
 import sys
 import tempfile
 import threading
+import urllib.parse
 
+from playwright.sync_api import TimeoutError as PlaywrightTimeout
 from playwright.sync_api import sync_playwright
 
 ENDPOINT = "https://agenda.nizzledev.com"
@@ -49,7 +59,21 @@ def serve(handler, host):
     return f"http://{host}:{server.server_address[1]}"
 
 
+def install_browser():
+    # Skip Playwright's cleanup, which would delete browsers other projects cached.
+    env = {**os.environ, "PLAYWRIGHT_SKIP_BROWSER_GC": "1"}
+    command = [sys.executable, "-m", "playwright", "install", "--only-shell", "chromium"]
+    sys.exit(subprocess.run(command, env=env).returncode)
+
+
+def origin_of(url):
+    parts = urllib.parse.urlsplit(url)
+    return f"{parts.scheme}://{parts.netloc}"
+
+
 def main():
+    if sys.argv[1:] == ["--install"]:
+        install_browser()
     source = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else pathlib.Path(__file__).parent.parent)
     with tempfile.TemporaryDirectory() as tmp:
         site = pathlib.Path(tmp)
@@ -69,13 +93,14 @@ def main():
         problems = []
         with sync_playwright() as playwright:
             browser = playwright.chromium.launch()
-            page = browser.new_page()
-            page.route(
+            context = browser.new_context(service_workers="block")
+            context.route(
                 "**/*",
                 lambda route: route.continue_()
-                if route.request.url.startswith((site_origin, endpoint_origin))
+                if origin_of(route.request.url) in (site_origin, endpoint_origin)
                 else route.abort(),
             )
+            page = context.new_page()
             page.on("console", lambda m: m.type == "error" and problems.append(m.text.strip()))
             page.goto(site_origin + "/demo.html")
 
@@ -86,15 +111,16 @@ def main():
 
             try:
                 page.wait_for_url(site_origin + "/gracias.html", timeout=10_000)
+                page.get_by_role("heading", name="Gracias / Thank you").wait_for(timeout=5_000)
                 reached = True
-            except Exception:
+            except PlaywrightTimeout:
                 reached = False
             browser.close()
 
-    if reached and posts:
+    if reached and posts == ["/v1/leads"]:
         print("PASS: the form was sent and the thank-you page showed")
         return
-    print(f"FAIL: thank-you page not reached (form received by the endpoint: {bool(posts)})")
+    print(f"FAIL: thank-you page shown: {reached}; paths the endpoint received: {posts} (expected ['/v1/leads'])")
     for line in problems:
         print("  browser:", line)
     sys.exit(1)

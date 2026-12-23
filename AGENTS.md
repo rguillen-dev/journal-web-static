@@ -34,7 +34,7 @@ Current pages: `index.html` (hero/marketing landing, family-facing), `para-escue
 stylesheet, all pages), `script.js` (one shared script — fade-in-on-scroll via
 `IntersectionObserver`, nothing else), `assets/icon.png`, `CNAME`.
 
-There is no `.mise.toml` and no per-page or per-component scaffolding —
+`.mise.toml` holds only the demo form check (see Commands). There is no per-page or per-component scaffolding —
 add a new page by copying the structure of an existing one (`<head>` block,
 `.page` body, shared `.footer`), not by inventing a new layout system.
 
@@ -131,9 +131,9 @@ file doesn't have, that's a signal to flag it rather than invent a one-off.
 
 ## Commands
 
-`mise run check` submits the demo form in a headless browser against local stand-in servers and fails unless
-the thank-you page shows. Run it after any edit to `demo.html` or `gracias.html`. It is the only tooling here;
-the site itself still has no build step, lint or dependencies. The first run downloads a test browser.
+Run `mise run check:setup` once (it downloads the tools and a test browser). `mise run check` then submits
+the demo form in a headless browser against local stand-in servers and fails unless the thank-you page shows. Run it after any edit to `demo.html` or `gracias.html`. It is the only tooling here;
+the site itself still has no build step, lint or dependencies. `check` downloads nothing.
 
 One more check: any edit to `para-escuelas.html` must pass `python3 scripts/check-pricing.py`, run from the
 parent workspace folder (the script is not in this repo). Otherwise open the HTML file directly in a browser,
