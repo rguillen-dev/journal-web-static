@@ -145,7 +145,8 @@ server, to check a change.
       page (`index.html` if script-loading, `support.html`/`privacy.html` if
       not)?
 - [ ] `form-action` only widened on a page that actually has a form, and only
-      to the real submission target?
+      to the real submission target? If the server redirects back to this site after the post,
+      `form-action` also needs `'self'`, or the browser blocks the redirect.
 - [ ] Colors/spacing checked against `../knowledge/design/journal-tokens-v1.json`
       before inventing a new value?
 - [ ] Bilingual `.lang-block` pattern used for any non-`index.html` page
