@@ -29,7 +29,7 @@ manager, no npm/node dependency.** What's in the file is what ships — there is
 no compilation, bundling, or templating layer between the source and the
 browser.
 
-Current pages: `index.html` (hero/marketing landing, family-facing),
+Current pages: `index.html` (hero/marketing landing, family-facing), `para-escuelas.html`, `demo.html`, `gracias.html`,
 `support.html`, `privacy.html`. Shared assets: `styles.css` (one shared
 stylesheet, all pages), `script.js` (one shared script — fade-in-on-scroll via
 `IntersectionObserver`, nothing else), `assets/icon.png`, `CNAME`.
@@ -54,21 +54,17 @@ in `<head>` — there is no shared CSP config or server-side header injection.
 When adding a page, copy the CSP meta tag from the closest existing page and
 adjust deliberately; don't drop it.
 
-Current baseline, present on every page today:
+Current baseline, on every page except where noted below:
 ```
 default-src 'self'; style-src 'self'; img-src 'self'; script-src 'self' | 'none'; form-action 'none';
 ```
 - `index.html` allows `script-src 'self'` (needed for `script.js`'s
-  fade-in-on-scroll). `support.html` and `privacy.html` set `script-src
-  'none'` — they don't load `script.js`.
-- **`form-action 'none'` is set on every page today.** This repo has no forms
-  yet. The first page that adds a real `<form>` (e.g. a future
-  demo/application-request page — see
-  `../knowledge/handoffs/apple-3.2-front-door.md` §3) must scope
-  `form-action` deliberately for that page only (to the actual submission
-  target — same-origin API route, or the specific third-party form host if a
-  hosted embed is chosen) rather than loosening it site-wide or leaving it at
-  `'none'` and silently breaking the form.
+  fade-in-on-scroll). Every other page sets `script-src 'none'` — they don't
+  load `script.js`.
+- `demo.html` holds the only form; its CSP sets `form-action 'self' https://agenda.nizzledev.com`. It posts
+  to `/v1/leads` there, and `'self'` is needed because the server redirects back to this site (without it the
+  browser blocks the redirect). Every other page keeps `form-action 'none'`. Widen it only on a page that has a
+  form, and only to what that form's submission needs.
 - Never widen `default-src`, `style-src`, or `img-src` beyond `'self'`
   without a specific reason (a third-party embed, a hosted font, etc.) — this
   site has no external dependencies today and that's deliberate.
@@ -135,9 +131,16 @@ file doesn't have, that's a signal to flag it rather than invent a one-off.
 
 ## Commands
 
-None. There is no build, lint, or test tooling in this repo — open the HTML
-file directly in a browser, or serve the directory with any static file
-server, to check a change.
+No build, lint, or test tooling in this repo, with one check: any edit to `para-escuelas.html`
+must pass `python3 scripts/check-pricing.py`, run from the parent workspace folder (the script is not
+in this repo). Otherwise open the HTML file directly in a browser, or serve the directory with any
+static file server, to check a change.
+
+## Secrets
+
+Never read or print secrets, and never ask for a secret value. If one is needed, say where the owner
+enters it: the provider's dashboard or a hidden prompt in their own terminal. This repo and this file
+are public, so nothing secret goes in them.
 
 ## Pre-edit checklist
 
