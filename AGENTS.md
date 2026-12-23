@@ -61,9 +61,10 @@ default-src 'self'; style-src 'self'; img-src 'self'; script-src 'self' | 'none'
 - `index.html` allows `script-src 'self'` (needed for `script.js`'s
   fade-in-on-scroll). Every other page sets `script-src 'none'` — they don't
   load `script.js`.
-- `demo.html` holds the only form; its CSP scopes `form-action` to `https://agenda.nizzledev.com`
-  (it posts to `/v1/leads`). Every other page keeps `form-action 'none'`. Widen it only on a page that has a form,
-  and only to that form's submission target.
+- `demo.html` holds the only form; its CSP sets `form-action 'self' https://agenda.nizzledev.com`. It posts
+  to `/v1/leads` there, and `'self'` is needed because the server redirects back to this site (without it the
+  browser blocks the redirect). Every other page keeps `form-action 'none'`. Widen it only on a page that has a
+  form, and only to what that form's submission needs.
 - Never widen `default-src`, `style-src`, or `img-src` beyond `'self'`
   without a specific reason (a third-party embed, a hosted font, etc.) — this
   site has no external dependencies today and that's deliberate.
