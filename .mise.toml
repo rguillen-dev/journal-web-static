@@ -1,0 +1,15 @@
+# Tooling for checks only. The site itself has no build step and no dependencies.
+[tools]
+uv = "0.9.7"
+
+[tasks."check:setup"]
+description = "Download what `check` needs (Python, locked packages, test browser). Run once, and after version changes"
+run = """
+uv python install 3.12.12
+uv run --locked --python 3.12.12 --script tests/check_demo_form.py --install
+"""
+
+[tasks.check]
+description = "Submit the demo form against local stand-in servers; fails unless the thank-you page shows"
+env = { UV_PYTHON_DOWNLOADS = "never" }
+run = "uv run --offline --locked --python 3.12.12 --script tests/check_demo_form.py"
