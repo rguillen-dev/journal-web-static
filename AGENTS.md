@@ -131,10 +131,13 @@ file doesn't have, that's a signal to flag it rather than invent a one-off.
 
 ## Commands
 
-No build, lint, or test tooling in this repo, with one check: any edit to `para-escuelas.html`
-must pass `python3 scripts/check-pricing.py`, run from the parent workspace folder (the script is not
-in this repo). Otherwise open the HTML file directly in a browser, or serve the directory with any
-static file server, to check a change.
+`mise run check` submits the demo form in a headless browser against local stand-in servers and fails unless
+the thank-you page shows. Run it after any edit to `demo.html` or `gracias.html`. It is the only tooling here;
+the site itself still has no build step, lint or dependencies. The first run downloads a test browser.
+
+One more check: any edit to `para-escuelas.html` must pass `python3 scripts/check-pricing.py`, run from the
+parent workspace folder (the script is not in this repo). Otherwise open the HTML file directly in a browser,
+or serve the directory with any static file server, to check a change.
 
 ## Secrets
 

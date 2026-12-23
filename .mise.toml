@@ -1,0 +1,10 @@
+# Tooling for checks only. The site itself has no build step and no dependencies.
+[tools]
+uv = "0.9.7"
+
+[tasks.check]
+description = "Submit the demo form against local stand-in servers; fails unless the thank-you page shows"
+run = """
+uv run --no-project --with playwright==1.66.0 playwright install --only-shell chromium
+uv run --no-project --with playwright==1.66.0 python tests/check_demo_form.py
+"""
